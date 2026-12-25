@@ -388,3 +388,18 @@ fn features() {
         "all() with Some(true) and None evaluates to None"
     );
 }
+
+#[test]
+fn many_nested_functions() {
+    // all() and any() count their nested functions, make sure the count
+    // doesn't wrap around at 256
+    for n in [255, 256, 300] {
+        let preds = vec!["not(a)"; n].join(",");
+
+        let any_expr = Expression::parse(&format!("any({preds})")).unwrap();
+        assert!(any_expr.eval(|_| false), "any() with {n} not(a)");
+
+        let all_expr = Expression::parse(&format!("all({preds})")).unwrap();
+        assert!(!all_expr.eval(|_| true), "all() with {n} not(a)");
+    }
+}
